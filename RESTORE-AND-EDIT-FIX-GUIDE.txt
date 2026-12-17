@@ -1,0 +1,26 @@
+OUR LITTLE UNIVERSE — RESTORE PREVIOUS DESIGN + SHARED EDIT FIX
+
+WHAT THIS PACKAGE DOES
+- Restores the previous site design from the official-colours package (before the later romantic redesign experiments).
+- Keeps Pumpkin #095C00 and Princess #C40092.
+- Keeps the existing pages, language files, wedding pages, multiple-photo support, and PWA files.
+- Improves the edit-save check so a blocked/zero-row update is reported clearly instead of appearing to save.
+- Includes a separate SQL repair script to refresh the shared edit/delete policies for approved members.
+
+GITHUB UPLOAD
+1. Back up the current repository first.
+2. Extract this ZIP.
+3. Upload the extracted files and folders to the ROOT of the existing O-L-U repository.
+4. Replace matching files when GitHub asks.
+5. Keep the existing config.js unchanged. It is intentionally not included.
+6. Commit the changes to main.
+7. Wait for GitHub Pages to deploy.
+
+SUPABASE
+- Do not create a new project or delete data.
+- The file SUPABASE-SHARED-EDIT-REPAIR.sql is safe to run again: it only replaces the two named OLU post policies and displays the resulting policies.
+- Run it in Supabase SQL Editor if Princess still cannot edit after the website files deploy.
+- If it returns no policies, or an SQL error, stop and share the result rather than changing other policies.
+
+IMPORTANT
+This package cannot directly inspect your live Supabase schema or deploy to GitHub. After deployment, test editing one existing post with Princess. If it still fails, send the exact on-screen error or screenshot.
