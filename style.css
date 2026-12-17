@@ -47,3 +47,14 @@ body[data-account-theme="pumpkin"] button:not(:disabled){background:var(--pumpki
 body[data-account-theme="princess"] button:not(:disabled){background:var(--princess-brand);color:#fff}
 body[data-account-theme="pumpkin"] .bottom-nav a[aria-current="page"]{background:var(--pumpkin-brand);color:#fff}
 body[data-account-theme="princess"] .bottom-nav a[aria-current="page"]{background:var(--princess-brand);color:#fff}
+
+
+/* Favourite moment: edge-to-edge image with only title and action buttons visible. */
+.cover-card{width:min(100%,980px);max-width:980px;padding:clamp(12px,2.5vw,24px)}
+.cover-card #cover-image{width:100%;height:clamp(340px,62vh,680px);min-height:0;padding:0;margin:0;border-radius:14px;display:block;overflow:hidden;background:#ead5dc}
+.cover-card #cover-image img{display:block;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center;cursor:zoom-in}
+.cover-card #cover-controls{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.cover-card #cover-file{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.cover-card #cover-controls button{margin:0}
+.cover-card #cover-status:empty{display:none}
+@media(max-width:600px){.cover-card #cover-image{height:clamp(300px,58vh,560px)}.cover-card #cover-controls{gap:8px}}
