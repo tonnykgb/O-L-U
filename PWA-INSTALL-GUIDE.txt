@@ -1,0 +1,22 @@
+OUR LITTLE UNIVERSE — INSTALLABLE APP UPDATE
+
+UPLOAD
+1. Extract this ZIP.
+2. In your existing GitHub repository, upload/replace the files in this ZIP at the repository ROOT (not inside a new folder).
+3. Keep your existing config.js exactly as it is. It is intentionally NOT included in this package.
+4. Commit the changes and wait for GitHub Pages to publish.
+5. Keep the repository path /O-L-U/ and existing Supabase project unchanged.
+
+INSTALL ON IPHONE (both Pumpkin and Princess)
+1. Open https://tonnykagaba.github.io/O-L-U/ in Safari.
+2. Tap the Share button (square with upward arrow).
+3. Scroll and tap Add to Home Screen.
+4. Name it Our Universe, leave Open as Web App enabled if shown, then tap Add.
+5. Open it from the new home-screen icon and sign in normally.
+
+ANDROID
+Open the website in Chrome, tap the three-dot menu, then Install app or Add to Home screen.
+
+IMPORTANT
+This is an installable Progressive Web App, not yet an App Store / Google Play native app.
+The Supabase backend still requires an internet connection for sign-in, syncing, uploads and shared memories. The service worker caches the app shell only; it does not cache private account data or Supabase responses. Do not remove config.js. Password recovery redirects must continue to point to /O-L-U/reset-password.html.

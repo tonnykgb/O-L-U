@@ -1,0 +1,28 @@
+OUR LITTLE UNIVERSE — LANGUAGE, WEDDING & ROMANTIC DESIGN UPDATE
+
+Included:
+- English, French and Kinyarwanda language selector in the site header.
+- Language choice is remembered in the current browser/device.
+- Romantic typography using Great Vibes, Playfair Display and Cormorant Garamond (internet is needed to load Google Fonts; system serif fonts are fallbacks).
+- New Wedding page with two subpages:
+  1. Behind the Scenes & Preparation
+  2. Due Date
+- Both Pumpkin and Princess can add and manage entries on these pages using the existing shared-post permissions.
+- A “Change page emoji” control on every page. Enter any emoji; it updates that page's icon in the navigation and is remembered in the current browser/device.
+- Updated PWA service worker cache so the new pages and language file are included.
+
+DEPLOY:
+1. Keep a backup of your current GitHub repository.
+2. Extract this ZIP.
+3. Upload the contents of the ZIP into the ROOT of your existing O-L-U repository, replacing files with the same names.
+4. Keep your existing config.js exactly as it is. This package intentionally does not include config.js.
+5. Commit/push the changes and allow GitHub Pages to redeploy.
+6. Close and reopen the installed home-screen app. If it still shows the old version, remove the old home-screen shortcut and add it again from Safari after the website has updated.
+
+NOTES:
+- Do not upload config.js to a public place or replace it with a blank file. Keep the Supabase URL and publishable/anon key already in your repository.
+- Language and custom emoji choices are stored in browser local storage. They are per device/browser and are not shared automatically between Pumpkin's and Princess's devices.
+- Kinyarwanda wording is provided as a practical interface translation; please review any wording you would like phrased differently.
+- The romantic Google Fonts require an internet connection the first time they load. Fallback fonts are used if unavailable.
+
+Brand colours update: Pumpkin #095C00; Princess #C40092. The home page uses both colours, and account themes use their matching brand colour.
