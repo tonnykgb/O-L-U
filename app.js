@@ -30,7 +30,7 @@ function childEditor(old,childId){if(!member||childBusy)return;document.getEleme
 
 
 const PRIVATE_KINDS=new Set(['kids','family','angry']);
-async function migrateExistingPublicPhotos(){if(!member)return;const {data,error}=await db.from('posts').select('*');if(error){status('Photo migration check: '+error.message);return}for(const post of data||[]){if(PRIVATE_KINDS.has(post.kind))continue;const paths=postPhotos(post);if(!paths.length||paths.every(x=>String(x).startsWith('public/')))continue;const next=[];for(const oldPath of paths){if(String(oldPath).startsWith('public/')){next.push(oldPath);continue}const {data:blob,error:downloadError}=await db.storage.from('memories').download(oldPath);if(downloadError)throw downloadError;const ext=(String(oldPath).split('.').pop()||'jpg').toLowerCase();const newPath='public/'+user.id+'/migrated-'+crypto.randomUUID()+'.'+ext;const {error:uploadError}=await db.storage.from('public-memories').upload(newPath.slice(7),blob,{contentType:blob.type||'image/jpeg',upsert:false});if(uploadError)throw uploadError;next.push(newPath)}const {error:updateError}=await db.from('posts').update({photo_path:next[0]||null,photo_paths:next}).eq('id',post.id);if(updateError)throw updateError;}const {data:oldCover,error:coverError}=await db.storage.from('memories').download('homepage/cover');if(!coverError&&oldCover){const {error:upErr}=await db.storage.from('public-memories').upload('homepage/cover',oldCover,{upsert:true,contentType:oldCover.type||'image/jpeg'});if(upErr)throw upErr;} }
+async function migrateExistingPublicPhotos(){return;}
 
 // Shared cover: public display; editing remains contributor-only.
 const coverPath='homepage/cover';let coverBusy=false,coverEpoch=0,coverUrl=null;
