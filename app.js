@@ -44,7 +44,57 @@ function photoGallery(paths){const g=el('div',null,'photo-gallery');for(const pa
 function render(){for(const k of ['memory','letter','dream','future','picture','restaurant','activity','trip','kids','family','angry','wedding','preparation','due-date']){if(!$(k+'-list'))continue;$(k+'-list').replaceChildren();const rows=posts.filter(p=>k==='picture'?postPhotos(p).length>0:p.kind===k);if(!rows.length)$(k+'-list').append(el('p','Our next beautiful moment belongs here.'));for(const p of rows){const a=el('article',null,'entry');const paths=postPhotos(p);if(paths.length)a.append(photoGallery(paths));a.append(el('h3',p.title,p.done?'done':''),el('p',p.message),el('p',p.event_date+' · '+(p.author_name||'Our Universe'),'meta'));if(member){const actions=el('div',null,'actions');actions.append(btn('Edit',()=>edit(p)),btn('Delete',()=>remove(p)));if(['dream','activity','trip','future','angry'].includes(p.kind))actions.append(btn(p.done?'Reopen':p.kind==='angry'?'Mark resolved':'Mark complete',async()=>{const {error}=await db.from('posts').update({done:!p.done}).eq('id',p.id);if(error)status(error.message);else await load()}));a.append(actions)}$(k+'-list').append(a)}}for(const k of ['pumpkin','princess']){if(!$(k))continue;const p=posts.find(p=>p.kind===k&&postPhotos(p).length);$(k).replaceChildren(p?photoGallery(postPhotos(p)):document.createTextNode('♡'));if(p&&member)$(k).append(btn('Edit portrait',()=>edit(p)))}}
 async function load(){if(!db)return;const active=user?.id||null;const {data,error}=await db.from('posts').select('*').order('event_date',{ascending:false}).order('created_at',{ascending:false});if(error){posts=[];render();return status(error.message)}if((user?.id||null)!==active)return;posts=(data||[]).filter(p=>member||!['kids','family','angry'].includes(p.kind));render();if(member)await loadChildren()}
 function applyAccountTheme(){const nickname=String(member?.nickname||'').trim().toLowerCase();document.body.dataset.accountTheme=nickname==='pumpkin'?'pumpkin':nickname==='princess'?'princess':'guest'}
-async function session(s){user=s?.user||null;member=null;applyAccountTheme();posts=[];render();clearChildren();if($('viewer').open)$('viewer').close();if(user){const {data,error}=await db.from('members').select('nickname').eq('id',user.id).maybeSingle();member=data;if(error)status(error.message);else if(!member)status('This account is not an approved contributor.')} applyAccountTheme();$('compose').hidden=true;if(member){try{await migrateExistingPublicPhotos()}catch(e){status('Public photo migration needs attention: '+e.message)}}document.querySelectorAll('.add').forEach(b=>b.hidden=!member);document.querySelectorAll('.nav-kids,.nav-family,.nav-angry').forEach(a=>a.hidden=!member);const privatePage=['kids','family','angry'].includes(document.body.dataset.currentPage);if(privatePage&&!member){document.querySelector('main')?.replaceChildren(el('section','This page is private to Pumpkin and Princess. Please sign in to continue.','paper'));$('login').hidden=false;$('logout').hidden=true;$('identity').textContent='';return}$('login').hidden=!!user;$('logout').hidden=!user;$('identity').textContent=member?'Writing as '+member.nickname:'';reset();await load();await refreshCover()}
+async function session(s){
+  user=s?.user||null;
+  member=null;
+  applyAccountTheme();
+  posts=[];
+  render();
+  clearChildren();
+
+  if($('viewer').open)$('viewer').close();
+
+  if(user){
+    const {data,error}=await db.from('members')
+      .select('nickname')
+      .eq('id',user.id)
+      .maybeSingle();
+
+    member=data;
+
+    if(error)status(error.message);
+    else if(!member)status('This account is not an approved contributor.');
+  }
+
+  applyAccountTheme();
+  $('compose').hidden=true;
+
+  document.querySelectorAll('.add').forEach(b=>b.hidden=!member);
+  document.querySelectorAll('.nav-kids,.nav-family,.nav-angry')
+    .forEach(a=>a.hidden=!member);
+
+  const privatePage=['kids','family','angry']
+    .includes(document.body.dataset.currentPage);
+
+  if(privatePage&&!member){
+    document.querySelector('main')?.replaceChildren(
+      el('section','This page is private to Pumpkin and Princess. Please sign in to continue.','paper')
+    );
+    $('login').hidden=false;
+    $('logout').hidden=true;
+    $('identity').textContent='';
+    return;
+  }
+
+  $('login').hidden=!!user;
+  $('logout').hidden=!user;
+  $('identity').textContent=member?'Writing as '+member.nickname:'';
+
+  reset();
+  await load();
+  await refreshCover();
+}
+
 function formLabels(){const angry=$('kind').value==='angry';$('message-label').textContent=angry?'What happened, how do you feel, and what would help?':'Message';$('feelings-help').hidden=!angry;}function showEditingPhotos(){let box=$('existing-photos');if(!box){box=el('div');box.id='existing-photos';$('photo').parentElement.after(box)}box.replaceChildren();if(!editing)return;const paths=postPhotos(editing);if(!paths.length)return;box.append(el('p','Photos already in this moment — untick any you want to remove.'));for(const path of paths){const label=el('label',null,'existing-photo');const check=el('input');check.type='checkbox';check.checked=true;check.value=path;check.className='keep-photo';const thumb=photo(path);thumb.className='edit-thumb';label.append(check,thumb,el('span','Keep this photo'));box.append(label)}}function reset(){editing=null;$('post').reset();$('date').value=new Date().toISOString().slice(0,10);$('cancel').hidden=true;$('existing-photos')?.replaceChildren();formLabels()}function edit(p){editing=p;$('kind').value=p.kind;formLabels();$('title').value=p.title;$('message').value=p.message;$('date').value=p.event_date;$('cancel').hidden=false;$('photo').value='';showEditingPhotos();$('compose').hidden=false;$('compose').scrollIntoView()}
 async function remove(p){if(!confirm('Delete this moment permanently?'))return;const {error}=await db.from('posts').delete().eq('id',p.id);if(error)return status(error.message);status('Moment deleted.');await load()}
 $('cancel').onclick=()=>{reset();$('compose').hidden=true};
@@ -67,7 +117,53 @@ function childEditor(old,childId){if(!member||childBusy)return;document.getEleme
 
 
 const PRIVATE_KINDS=new Set(['kids','family','angry']);
-async function migrateExistingPublicPhotos(){return;}
+async function migrateExistingPublicPhotos(){
+  if(!member||!user)return;
+
+  let after='';
+  let totalCopied=0;
+  let totalSkipped=0;
+
+  try{
+    status('Checking and migrating shared photos...');
+
+    for(let i=0;i<20;i++){
+      const {data,error}=await db.functions.invoke(
+        'migrate-memories',
+        {body:{after}}
+      );
+
+      if(error)throw error;
+      if(!data)throw Error('The migration returned no result.');
+
+      totalCopied+=data.copied||0;
+      totalSkipped+=data.alreadyPresent||0;
+
+      if(data.errors?.length){
+        throw Error(data.errors.join('; '));
+      }
+
+      if(data.finished){
+        status(
+          'Photo migration complete. Copied: '+
+          totalCopied+'. Already present: '+totalSkipped+
+          '. Original photos preserved.'
+        );
+        return;
+      }
+
+      if(!data.nextAfter||data.nextAfter===after){
+        throw Error('Migration stopped without a valid continuation cursor.');
+      }
+
+      after=data.nextAfter;
+    }
+
+    throw Error('Migration paused for safety. Please check the progress.');
+  }catch(error){
+ status('Photo migration needs attention: '+error.message);
+    }
+}
 
 // Shared cover: public display; editing remains contributor-only.
 const coverPath='homepage/cover';let coverBusy=false,coverEpoch=0,coverUrl=null;
