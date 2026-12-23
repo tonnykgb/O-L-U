@@ -2,7 +2,44 @@ const legacyRoutes={"home": "index.html", "pictures": "pictures.html", "memories
 const $=id=>document.getElementById(id);const status=m=>$('status').textContent=m;let db,user=null,member=null,posts=[],editing=null;
 function tick(){const now=new Date(),start=new Date('2026-07-09T00:00:00Z');const days=Math.max(0,Math.floor((now-start)/86400000));if($('counter'))$('counter').textContent=days.toLocaleString()+' days of choosing each other ♡'}tick();setInterval(tick,60000);$('date').value=new Date().toISOString().slice(0,10);
 function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}function btn(text,fn){const b=el('button',text);b.type='button';b.onclick=fn;return b}function postPhotos(p){return Array.isArray(p.photo_paths)?p.photo_paths.filter(Boolean):(p.photo_path?[p.photo_path]:[])}
-function photo(path){const img=el('img');const isPublic=String(path).startsWith('public/');if(isPublic){const {data}=db.storage.from('public-memories').getPublicUrl(String(path).slice(7));img.src=data.publicUrl;}else db.storage.from('memories').createSignedUrl(path,3600).then(({data,error})=>{if(!error&&data)img.src=data.signedUrl;else img.alt='Photo unavailable';});img.alt='Shared relationship memory';img.loading='lazy';img.tabIndex=0;const open=()=>{if(!img.getAttribute('src'))return;$('viewer-image').src=img.src;$('viewer').showModal()};img.onclick=open;img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};return img}
+function photo(path) {
+  const img = el('img');
+  const rawPath = String(path || '');
+  const storagePath = rawPath.startsWith('public/')
+    ? rawPath.slice(7)
+    : rawPath;
+
+  img.alt = 'Shared relationship memory';
+  img.loading = 'lazy';
+  img.tabIndex = 0;
+
+  db.storage
+    .from('memories')
+    .createSignedUrl(storagePath, 3600)
+    .then(({ data, error }) => {
+      if (!error && data?.signedUrl) {
+        img.src = data.signedUrl;
+      } else {
+        img.alt = 'Photo unavailable';
+      }
+    });
+
+  const open = () => {
+    if (!img.getAttribute('src')) return;
+    $('viewer-image').src = img.src;
+    $('viewer').showModal();
+  };
+
+  img.onclick = open;
+  img.onkeydown = e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      open();
+    }
+  };
+
+  return img;
+}
 function photoGallery(paths){const g=el('div',null,'photo-gallery');for(const path of paths)g.append(photo(path));return g}
 function render(){for(const k of ['memory','letter','dream','future','picture','restaurant','activity','trip','kids','family','angry','wedding','preparation','due-date']){if(!$(k+'-list'))continue;$(k+'-list').replaceChildren();const rows=posts.filter(p=>k==='picture'?postPhotos(p).length>0:p.kind===k);if(!rows.length)$(k+'-list').append(el('p','Our next beautiful moment belongs here.'));for(const p of rows){const a=el('article',null,'entry');const paths=postPhotos(p);if(paths.length)a.append(photoGallery(paths));a.append(el('h3',p.title,p.done?'done':''),el('p',p.message),el('p',p.event_date+' · '+(p.author_name||'Our Universe'),'meta'));if(member){const actions=el('div',null,'actions');actions.append(btn('Edit',()=>edit(p)),btn('Delete',()=>remove(p)));if(['dream','activity','trip','future','angry'].includes(p.kind))actions.append(btn(p.done?'Reopen':p.kind==='angry'?'Mark resolved':'Mark complete',async()=>{const {error}=await db.from('posts').update({done:!p.done}).eq('id',p.id);if(error)status(error.message);else await load()}));a.append(actions)}$(k+'-list').append(a)}}for(const k of ['pumpkin','princess']){if(!$(k))continue;const p=posts.find(p=>p.kind===k&&postPhotos(p).length);$(k).replaceChildren(p?photoGallery(postPhotos(p)):document.createTextNode('♡'));if(p&&member)$(k).append(btn('Edit portrait',()=>edit(p)))}}
 async function load(){if(!db)return;const active=user?.id||null;const {data,error}=await db.from('posts').select('*').order('event_date',{ascending:false}).order('created_at',{ascending:false});if(error){posts=[];render();return status(error.message)}if((user?.id||null)!==active)return;posts=(data||[]).filter(p=>member||!['kids','family','angry'].includes(p.kind));render();if(member)await loadChildren()}
