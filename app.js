@@ -68,7 +68,7 @@ async function session(s){
 
   applyAccountTheme();
   $('compose').hidden=true;
-
+if(member) await migrateExistingPublicPhotos();
   document.querySelectorAll('.add').forEach(b=>b.hidden=!member);
   document.querySelectorAll('.nav-kids,.nav-family,.nav-angry')
     .forEach(a=>a.hidden=!member);
@@ -117,8 +117,12 @@ function childEditor(old,childId){if(!member||childBusy)return;document.getEleme
 
 
 const PRIVATE_KINDS=new Set(['kids','family','angry']);
+let photoMigrationRunning = false;
+let photoMigrationDone = false;
 async function migrateExistingPublicPhotos(){
   if(!member||!user)return;
+if(photoMigrationRunning||photoMigrationDone)return;
+photoMigrationRunning=true;
 
   let after='';
   let totalCopied=0;
@@ -149,6 +153,7 @@ async function migrateExistingPublicPhotos(){
           totalCopied+'. Already present: '+totalSkipped+
           '. Original photos preserved.'
         );
+        photoMigrationDone = true;
         return;
       }
 
@@ -161,8 +166,10 @@ async function migrateExistingPublicPhotos(){
 
     throw Error('Migration paused for safety. Please check the progress.');
   }catch(error){
- status('Photo migration needs attention: '+error.message);
-    }
+  status('Photo migration needs attention: '+error.message);
+}finally{
+  photoMigrationRunning = false;
+}
 }
 
 // Shared cover: public display; editing remains contributor-only.
