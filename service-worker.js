@@ -1,11 +1,11 @@
-const CACHE_NAME = 'our-little-universe-v5';
+const CACHE_NAME = 'our-little-universe-v6';
 const APP_FILES = [
-  './', './index.html', './style.css?v=10', './app.js?v=11',
-  './forgot-password.html', './reset-password.html', './i18n.js?v=1', './wedding.html', './behind-scenes.html', './wedding-due-date.html',
+  './', './index.html', './style.css?v=10', './app.js?v=12',
+  './forgot-password.html', './reset-password.html', './i18n.js?v=2', './wedding.html', './behind-scenes.html', './wedding-due-date.html',
   './pictures.html', './memories.html', './bucket-list.html',
   './love-letters.html', './dreams.html', './restaurants.html',
   './activities.html', './trips.html', './our-kids.html', './family.html', './angry.html',
-  './manifest.webmanifest', './icons/app-icon-192.png', './icons/app-icon-512.png'
+  './manifest.webmanifest', './app-icon-192.png', './app-icon-512.png'
 ];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
