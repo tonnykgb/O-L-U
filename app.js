@@ -131,11 +131,37 @@ photoMigrationRunning=true;
   try{
     status('Checking and migrating shared photos...');
 
-    for(let i=0;i<20;i++){
-      const {data,error}=await db.functions.invoke(
-        'migrate-memories',
-        {body:{after}}
-      );
+    const { data: { session }, error: sessionError } =
+  await db.auth.getSession();
+
+if (sessionError) throw sessionError;
+
+if (!session?.access_token) {
+  throw new Error("No authenticated session found");
+}
+
+const response = await fetch(
+  `${window.UNIVERSE_CONFIG.url}/functions/v1/migrate-memories`,
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": window.UNIVERSE_CONFIG.key,
+      "Authorization": `Bearer ${session.access_token}`
+    },
+    body: JSON.stringify({ after })
+  }
+);
+
+const result = await response.json();
+
+if (!response.ok) {
+  throw new Error(
+    result.error || `Migration failed: HTTP ${response.status}`
+  );
+}
+
+const data = result;
 
       if(error)throw error;
       if(!data)throw Error('The migration returned no result.');
