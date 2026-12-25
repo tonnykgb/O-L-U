@@ -163,7 +163,6 @@ if (!response.ok) {
 
 const data = result;
 
-      if(error)throw error;
       if(!data)throw Error('The migration returned no result.');
 
       totalCopied+=data.copied||0;
