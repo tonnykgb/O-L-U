@@ -58,3 +58,41 @@ body[data-account-theme="princess"] .bottom-nav a[aria-current="page"]{backgroun
 .cover-card #cover-controls button{margin:0}
 .cover-card #cover-status:empty{display:none}
 @media(max-width:600px){.cover-card #cover-image{height:clamp(300px,58vh,560px)}.cover-card #cover-controls{gap:8px}}
+
+/* =========================================
+   OUR LITTLE UNIVERSE
+   PUMPKIN AND PRINCESS CROSS-COLOUR BUTTONS
+   ========================================= */
+
+/* Pumpkin account gets Princess pink */
+body[data-account-theme="pumpkin"] button {
+  background-color: #C40092 !important;
+  border-color: #C40092 !important;
+  color: #FFFFFF !important;
+}
+
+/* Princess account gets Pumpkin green */
+body[data-account-theme="princess"] button {
+  background-color: #095C00 !important;
+  border-color: #095C00 !important;
+  color: #FFFFFF !important;
+}
+
+/* Pumpkin hover */
+body[data-account-theme="pumpkin"] button:hover:not(:disabled) {
+  background-color: #A00077 !important;
+  border-color: #A00077 !important;
+}
+
+/* Princess hover */
+body[data-account-theme="princess"] button:hover:not(:disabled) {
+  background-color: #064500 !important;
+  border-color: #064500 !important;
+}
+
+/* Disabled buttons */
+body[data-account-theme="pumpkin"] button:disabled,
+body[data-account-theme="princess"] button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
