@@ -131,7 +131,7 @@ photoMigrationRunning=true;
   try{
     status('Checking and migrating shared photos...');
 
-    const { data: { session }, error: sessionError } =
+   for(let i=0;i<20;i++){ const { data: { session }, error: sessionError } =
   await db.auth.getSession();
 
 if (sessionError) throw sessionError;
