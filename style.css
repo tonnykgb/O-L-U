@@ -250,3 +250,16 @@ header nav button {
   }
 }
 
+/* FINAL FIX: Account-specific button colours */
+body[data-account-theme="pumpkin"]:not(.angry-theme) button:not(:disabled) {
+  background-color: #C40092 !important;
+  color: #FFFFFF !important;
+  border-color: #C40092 !important;
+}
+
+body[data-account-theme="princess"]:not(.angry-theme) button:not(:disabled) {
+  background-color: #095C00 !important;
+  color: #FFFFFF !important;
+  border-color: #095C00 !important;
+}
+
