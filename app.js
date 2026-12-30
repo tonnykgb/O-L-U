@@ -144,7 +144,7 @@ if (!session?.access_token) {
 }
 
 const response = await fetch(
-  `${window.UNIVERSE_CONFIG.url}/functions/v1/migrate-memories`,
+  `${window.UNIVERSE_CONFIG.url}/functions/v1/migrate-memories-`,
   {
     method: "POST",
     headers: {
