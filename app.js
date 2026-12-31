@@ -70,10 +70,9 @@ async function session(s){
 
   applyAccountTheme();
   $('compose').hidden=true;
-if(member){
-    $('photo-migration-controls').hidden = false;
-  } else {
-    $('photo-migration-controls').hidden = true;
+const migrationControls = document.getElementById('photo-migration-controls');
+  if (migrationControls) {
+    migrationControls.hidden = !member;
   }
   document.querySelectorAll('.add').forEach(b=>b.hidden=!member);
   document.querySelectorAll('.nav-kids,.nav-family,.nav-angry')
