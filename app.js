@@ -70,7 +70,11 @@ async function session(s){
 
   applyAccountTheme();
   $('compose').hidden=true;
-if(member) await migrateExistingPublicPhotos();
+if(member){
+    $('photo-migration-controls').hidden = false;
+  } else {
+    $('photo-migration-controls').hidden = true;
+  }
   document.querySelectorAll('.add').forEach(b=>b.hidden=!member);
   document.querySelectorAll('.nav-kids,.nav-family,.nav-angry')
     .forEach(a=>a.hidden=!member);
@@ -122,82 +126,91 @@ function childEditor(old,childId){if(!member||childBusy)return;document.getEleme
 const PRIVATE_KINDS=new Set(['kids','family','angry']);
 let photoMigrationRunning = false;
 let photoMigrationDone = false;
+let photoMigrationAfter = '';
+
 async function migrateExistingPublicPhotos(){
-  if(!member||!user)return;
-if(photoMigrationRunning||photoMigrationDone)return;
-photoMigrationRunning=true;
+  if(!member || !user || photoMigrationRunning || photoMigrationDone) return;
 
-  let after='';
-  let totalCopied=0;
-  let totalSkipped=0;
+  photoMigrationRunning = true;
+  const button = $('storage-migrate');
+  if(button) button.disabled = true;
 
-  try{
-    status('Checking and migrating shared photos...');
+  let totalCopied = 0;
+  let totalSkipped = 0;
 
-   for(let i=0;i<20;i++){ const { data: { session }, error: sessionError } =
-  await db.auth.getSession();
+  try {
+    status('Starting photo migration…');
 
-if (sessionError) throw sessionError;
+    // Each function call copies up to five files. Continue in safe batches.
+    for(let i = 0; i < 20; i++){
+      const { data: { session }, error: sessionError } = await db.auth.getSession();
+      if(sessionError) throw sessionError;
+      if(!session?.access_token) throw new Error('Your sign-in session has expired. Please sign in again.');
 
-if (!session?.access_token) {
-  throw new Error("No authenticated session found");
-}
+      const response = await fetch(
+        `${window.UNIVERSE_CONFIG.url}/functions/v1/migrate-memories-`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': window.UNIVERSE_CONFIG.key,
+            'Authorization': `Bearer ${session.access_token}`
+          },
+          body: JSON.stringify({ after: photoMigrationAfter })
+        }
+      );
 
-const response = await fetch(
-  `${window.UNIVERSE_CONFIG.url}/functions/v1/migrate-memories-`,
-  {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "apikey": window.UNIVERSE_CONFIG.key,
-      "Authorization": `Bearer ${session.access_token}`
-    },
-    body: JSON.stringify({ after })
-  }
-);
-
-const result = await response.json();
-
-if (!response.ok) {
-  throw new Error(
-    result.error || `Migration failed: HTTP ${response.status}`
-  );
-}
-
-const data = result;
-
-      if(!data)throw Error('The migration returned no result.');
-
-      totalCopied+=data.copied||0;
-      totalSkipped+=data.alreadyPresent||0;
-
-      if(data.errors?.length){
-        throw Error(data.errors.join('; '));
+      const result = await response.json().catch(() => ({}));
+      if(!response.ok){
+        throw new Error(result.error || `Migration failed: HTTP ${response.status}`);
       }
 
-      if(data.finished){
-        status(
-          'Photo migration complete. Copied: '+
-          totalCopied+'. Already present: '+totalSkipped+
-          '. Original photos preserved.'
-        );
+      if(!result || typeof result !== 'object') {
+        throw new Error('The migration returned an unexpected response.');
+      }
+
+      totalCopied += Number(result.copied || 0);
+      totalSkipped += Number(result.alreadyPresent || 0);
+
+      if(result.errors?.length) throw new Error(result.errors.join('; '));
+
+      if(result.finished){
         photoMigrationDone = true;
+        status(
+          `Photo migration complete. Copied: ${totalCopied}. Already present: ${totalSkipped}. Original photos preserved.`
+        );
+        if(button) button.hidden = true;
         return;
       }
 
-      if(!data.nextAfter||data.nextAfter===after){
-        throw Error('Migration stopped without a valid continuation cursor.');
+      if(!result.nextAfter || result.nextAfter === photoMigrationAfter){
+        throw new Error('Migration stopped without a valid continuation cursor. No original photos were deleted.');
       }
 
-      after=data.nextAfter;
+      photoMigrationAfter = result.nextAfter;
+      status(
+        `Migration in progress. This run copied ${totalCopied} photos and found ${totalSkipped} already present. Tap the button again to continue if more batches remain.`
+      );
     }
 
-    throw Error('Migration paused for safety. Please check the progress.');
-  }catch(error){
-  status('Photo migration needs attention: '+error.message);
-}finally{
-  photoMigrationRunning = false;
+    status(
+      `This migration run copied ${totalCopied} photos and found ${totalSkipped} already present. More batches may remain. Tap “Continue photo migration” to carry on.`
+    );
+  } catch(error) {
+    status('Photo migration needs attention: ' + (error?.message || String(error)));
+  } finally {
+    photoMigrationRunning = false;
+    if(button){
+      button.disabled = false;
+      button.textContent = photoMigrationAfter
+        ? 'Continue photo migration'
+        : 'Start photo migration';
+    }
+  }
 }
+
+if($('storage-migrate')){
+  $('storage-migrate').addEventListener('click', migrateExistingPublicPhotos);
 }
 
 // Shared cover: public display; editing remains contributor-only.
