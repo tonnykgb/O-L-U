@@ -1,6 +1,6 @@
-const CACHE_NAME = 'our-little-universe-v6';
+const CACHE_NAME = 'our-little-universe-v7';
 const APP_FILES = [
-  './', './index.html', './style.css?v=10', './app.js?v=12',
+  './', './index.html', './style.css?v=10', './app.js?v=13',
   './forgot-password.html', './reset-password.html', './i18n.js?v=2', './wedding.html', './behind-scenes.html', './wedding-due-date.html',
   './pictures.html', './memories.html', './bucket-list.html',
   './love-letters.html', './dreams.html', './restaurants.html',
