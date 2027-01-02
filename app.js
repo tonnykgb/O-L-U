@@ -120,8 +120,11 @@ $('post').onsubmit=async e=>{
   try{
     const files=Array.from($('photo').files||[]);
     const kind=$('kind').value;
+    const old=editing;
 
-    const existing=editing
+    const ownerId=old?.author_id||user.id;
+
+    const existing=old
       ?Array.from(document.querySelectorAll('.keep-photo:checked'))
         .map(x=>x.value.replace(/^public\//,''))
       :[];
@@ -132,7 +135,7 @@ $('post').onsubmit=async e=>{
 
     for(const f of files){
       if(!f.type.startsWith('image/')){
-        throw Error('Please choose an image file. The storage plan limit still applies.');
+        throw Error('Please choose an image file.');
       }
     }
 
@@ -140,7 +143,7 @@ $('post').onsubmit=async e=>{
       const ext=(f.name.split('.').pop()||'img')
         .toLowerCase().replace(/[^a-z0-9]/g,'')||'img';
 
-      const path=user.id+'/'+crypto.randomUUID()+'.'+ext;
+      const path=ownerId+'/'+crypto.randomUUID()+'.'+ext;
 
       const {error}=await db.storage.from('memories').upload(
         path,
@@ -153,7 +156,6 @@ $('post').onsubmit=async e=>{
     }
 
     const paths=[...existing,...uploaded];
-    const old=editing;
 
     const row={
       kind,
@@ -176,7 +178,7 @@ $('post').onsubmit=async e=>{
     if(result.error)throw result.error;
 
     if(old&&!result.data){
-      throw Error('The post was not updated. Check the shared-edit permissions in the SQL repair file.');
+      throw Error('The post was not updated. Check shared-edit permissions.');
     }
 
     saved=true;
@@ -195,7 +197,6 @@ $('post').onsubmit=async e=>{
     b.disabled=false;
   }
 };
-
 (async()=>{try{const c=window.UNIVERSE_CONFIG;if(!c.url.startsWith('https://')||c.key.startsWith('YOUR_')){status('Preview mode — connect Supabase to start sharing memories.');render();return}db=supabase.createClient(c.url,c.key);const {data,error}=await db.auth.getSession();if(error)throw error;await session(data.session);db.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||event==='SIGNED_IN')setTimeout(()=>session(s),0)});setInterval(load,30000)}catch(err){status(err.message)}})();
 
 document.querySelectorAll('.add').forEach(b=>b.onclick=()=>{reset();$('kind').value=b.dataset.kind;formLabels();$('compose').hidden=false;$('compose').scrollIntoView()});$('kind').onchange=formLabels;$('viewer-close').onclick=()=>$('viewer').close();$('viewer').addEventListener('close',()=>{$('viewer-image').removeAttribute('src')});
